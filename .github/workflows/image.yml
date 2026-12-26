@@ -26,6 +26,7 @@ jobs:
         run: |
           docker run --rm iris:test pip check
           docker run --rm iris:test pip freeze
+          python3 cold_start.py iris:test
           docker run -d --name iris --memory=1g -p 127.0.0.1:18080:8080 iris:test
           trap 'docker logs iris; docker rm -f iris' EXIT
           python3 check.py
