@@ -7,7 +7,17 @@ HTTP-сервис реализует [Open Inference Protocol v2](https://github
 `onnx.reference.ReferenceEvaluator`. Сервис передаёт четыре числовых признака в граф без преобразования масштаба.
 Карточка модели не описывает нормализацию и соответствие индексов видам, поэтому API возвращает вероятности в исходном порядке графа.
 
-## Запуск
+## Запуск из GitHub Container Registry
+
+```sh
+docker pull ghcr.io/pavelsinitcyn/mlops-hw1:latest
+docker run --rm -p 8080:8080 ghcr.io/pavelsinitcyn/mlops-hw1:latest
+```
+
+Метаданные модели доступны по адресу http://localhost:8080/v2/models/iris.
+[История сборок](https://github.com/PavelSinitcyn/mlops-hw1/actions/workflows/image.yml) · [Нагрузочный тест](REPORT.md)
+
+## Локальная сборка и проверка
 
 ```sh
 docker build --platform linux/amd64 -t mlops-iris:1 .
@@ -53,15 +63,3 @@ curl -fsS http://localhost:18080/v2/models/iris/infer \
 После первой публикации в GitHub Packages нужно выбрать Package settings → Change visibility → Public и проверить анонимное скачивание через `docker --config "$(mktemp -d)" pull ghcr.io/<владелец>/<репозиторий>:latest`.
 
 Для первой публикации из локального Git-репозитория выполните `gh auth login --web --git-protocol ssh`, затем `./publish.sh`. Скрипт создаёт публичный репозиторий mlops-hw1 у текущего пользователя, если нет origin, проверяет адрес и отправляет main. Для архива ZIP предварительно требуется `git init -b main && git add . && git commit -m "Initial release"`.
-
-## Проверенный образ от 24.12.2026
-
-Временный публичный адрес действует ориентировочно до 25.12.2026 15:02 МСК.
-Суммарный размер сжатых слоёв в реестре 88 907 393 байта. Анонимный pull проверен.
-
-```sh
-docker pull ttl.sh/iris-a4bc7fcc24f23d61691ac79e:1439m
-docker run --rm -p 8080:8080 ttl.sh/iris-a4bc7fcc24f23d61691ac79e@sha256:cb3ed3ecc6eef3420d3a0f995bf2cbab1fcd0dfcf15c6546d13bdcb9f02a2297
-```
-
-Если есть архив образа, команда `docker load -i mlops-iris-1.tar.gz` восстановит тег `mlops-iris:1` без пересборки.
