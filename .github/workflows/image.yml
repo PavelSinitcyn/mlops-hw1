@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build Linux image
         run: |
-          docker build --platform linux/amd64 --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t iris:test .
+          docker build --provenance=false --platform linux/amd64 --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t iris:test .
           test "$(docker image inspect iris:test --format '{{.Size}}')" -lt 1000000000
       - name: Check packages and HTTP contract
         run: |
@@ -40,5 +40,5 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
           for version in "$GITHUB_SHA" "$tag"; do
             docker tag iris:test "$image:$version"
-            docker push "$image:$version"
+            docker push --platform linux/amd64 "$image:$version"
           done
